@@ -9,6 +9,257 @@ Numbers are **local** (this machine, this protocol) unless marked **published**.
 
 ---
 
+## 2026-12-04 — Classification learning-rate schedule applied
+
+**Planned.** Phase A found that the classification loop never applies its learning-rate schedule:
+every local classification run trained at 4e-5 instead of a one-cycle schedule peaking at 1e-3.
+Classification modules cannot be judged on an under-trained baseline, so the schedule is fixed first.
+- **The change:** an opt-in switch (`--cls_lr_schedule onecycle`) advances the schedule every batch,
+  as the long-term, short-term, imputation and anomaly loops already do.
+  - Nothing else changes; the default keeps the upstream behaviour.
+  - Checked: with the default, a fresh JapaneseVowels run reproduces the original log exactly,
+    epoch by epoch.
+  - This is a deviation from the upstream TimeMixer loop. The original classification table is
+    kept, and the new runs sit beside it.
+- **Runs:**
+  - SparseTSF and TimeMixer on the ten UEA datasets with the schedule applied, seeds 2021–2023.
+  - The upstream schedule repeated with seeds 2022 and 2023, so the three-seed rule can be
+    applied to the difference.
+  - The six classification variants of Section 3.12 (flatten head, padded-mean fix, statistics
+    pooling, segment pooling, each pooling with a 25-tap kernel), seed 2021.
+  - Fixed SparseTSFPlus uses SparseTSF's own head for classification (bitwise identical, by the
+    equivalence check), so SparseTSF's runs stand for it. The variants' `flatten` row re-checks this.
+- **Source:** the classification loop in `exp/exp_classification.py` (upstream TimeMixer code);
+  Phase A's ridge diagnostic (a), which showed the same linear head beating its trained version
+  by up to 30 points.
+- **Written after one check.** These predictions were written after a one-dataset check of the
+  switch: SparseTSF on JapaneseVowels went from 61.6 to 91.4, the level of ridge (a). The
+  predictions are about the other datasets and the averages.
+- **Prediction:**
+  - **SparseTSF:** the ten-dataset average rises from 60.90 to at least 64, about ridge (a)'s
+    64.80. The largest of the remaining gains come on Heartbeat and Handwriting, and no dataset
+    loses more than 3 points.
+  - **TimeMixer:** its average rises by at least 5 points from 62.37, with JapaneseVowels going
+    from 46.5 to above 80.
+  - **Pooled readouts:** the rejection of Section 3.12 survives. Statistics pooling stays more
+    than 3 points below the flatten head on the average and below it on UWaveGestureLibrary and
+    JapaneseVowels, while Heartbeat keeps its gain.
+- **Refuted if:**
+  - either model's average gains under 2 points, so under-training was not what held the heads
+    back; or
+  - statistics pooling comes within 3 points of the flatten head, so Section 3.12 rejected
+    pooling for a training reason.
+
+**Done.**
+- SparseTSF and TimeMixer on the ten UEA datasets with the schedule applied, seeds 2021–2023.
+- The upstream schedule repeated with seed 2022.
+- The six Section 3.12 variants, seed 2021.
+- The upstream-schedule repeat with seed 2023 was stopped on request before it started (20 runs).
+  It resumes from the logs.
+
+**Found (local).** Averages are upstream schedule (seeds 2021–2022) → schedule applied (seeds
+2021–2023). The gains are paired by seed over 2021–2022, two seeds, so they are not findings yet.
+- **SparseTSF: prediction held.** The average rises from 60.69 to 66.27; the paired gains are +4.8 and
+  +5.9.
+  - The largest gains are JapaneseVowels (55.8 → 91.9), Handwriting (8.2 → 19.0) and
+    UWaveGestureLibrary (73.1 → 80.9).
+  - Heartbeat gains less than predicted (57.1 → 61.5).
+  - "No dataset loses more than 3 points" holds on the means (worst EthanolConcentration,
+    −2.5) but not on every seed: EthanolConcentration loses 4.6 on seed 2022. That dataset is near
+    chance for both models.
+  - The trained head now matches ridge (a), 64.80. The head is now limited by its form, not by
+    its training.
+- **TimeMixer: prediction held.** The average rises from 60.14 to 70.57; the paired gains are +8.8 and
+  +11.9. JapaneseVowels rises from 40.4 to 90.6. The seed spread of the average falls from 3.15 to
+  0.73.
+- **TimeMixer's lead over SparseTSF is a finding with the schedule applied:** 4.3 ± 1.1 points,
+  positive on all three seeds. Under the upstream schedule the order flipped between seeds (+1.5,
+  −2.6), so the October near-tie came from both models being under-trained.
+- **Pooled readouts: prediction held, the Section 3.12 rejection survives.**
+  - Statistics pooling scores 45.4 against 65.7 for the flatten head. It stays far below on
+    UWaveGestureLibrary (9.4) and JapaneseVowels (41.9), and keeps its Heartbeat gain (73.2 against
+    58.5).
+  - Segment pooling is closer than October showed: 59.4 (60.0 with 25 taps).
+  - Segment pooling beats the flatten head on SelfRegulationSCP1 (87.7 against 82.6), Heartbeat,
+    PEMS-SF and, with 25 taps, FaceDetection. The best readout depends on the dataset, which
+    supports one gated readout combining position and pooling.
+  - The padded-mean fix costs JapaneseVowels 19 points (91.4 → 72.2). The original centring
+    probably carries each recording's length, which is informative there.
+
+**Reports changed.**
+- `results_comparison_classification.md`: new schedule section; the original table is unchanged.
+- `results_sparsetsf_plus_classification.md`: new one-cycle section beside the original.
+- New `report_pems_classification.md` (with PDF and Word versions): what was added for PEMS and
+  classification, with the full results table.
+
+**Next.** Resume the upstream-schedule seed 2023 (about an hour) to apply the three-seed rule to
+both models' gains. Then design the convolution-bank classification module with a gated
+positional plus pooled readout.
+
+---
+
+## 2026-12-04 — Phase A: where the PEMS and classification gaps come from
+
+**Planned.** The two largest remaining gaps are PEMS (fixed SparseTSFPlus 25.79 ± 0.30 MAE against
+TimeMixer 17.46 ± 0.06, local, three seeds) and classification (60.90% against 75.9% for TimeMixer++,
+published). Before building any module, two diagnostics measure where each gap comes from. Neither
+trains a neural network or changes a model; both fit closed-form linear models on CPU.
+
+- **A1, PEMS.** Phase mixing already comes within 0.6% of a dense linear map per channel, so a
+  linear model that treats each sensor alone is at its limit. The rest of the gap must come from
+  other sensors, from nonlinearity, or from both. Ridge regressions, fitted on the training split
+  with the penalty chosen on validation, separate the three:
+  - **(a) control:** each sensor's own 96 steps → next 12, one map shared by all sensors (the form
+    of SparseTSF). It must land near fixed SparseTSFPlus, or the decomposition is not trusted.
+  - **(b) neighbours:** add the 5, 10 or 20 sensors most correlated with it *within the input window*
+    (computed per window, so the model would transfer to another dataset), every lag included.
+    A reference variant takes neighbours from training-set correlations instead.
+  - **(c) nonlinearity:** the sensor's own history through random nonlinear features.
+  - Also: whether sensor pairs correlate most at a time lag.
+  - **Source:** the thesis question itself; TimeMixer embeds PEMS channels jointly; the
+    mutual-information diagnostic of ShifTS (Zhao et al., ICLR 2026).
+  - **Prediction:** (b) closes at least half of the gap to TimeMixer; (c) adds under 10%.
+    **Refuted** if (b) adds under 10%; then cross-sensor modules cannot close the gap and
+    nonlinearity is the target.
+- **A2, classification.** SparseTSF's head is close to a linear classifier on the raw padded series
+  (its convolution has kernel size one). The pooled heads of Section 3.12 pooled raw values and so
+  lost shape. Two classifiers, selected by leave-one-out on the training set (never on test):
+  - **(a)** a well-regularised linear classifier on exactly the current head's input: is the
+    accuracy limited by the head's form or by its 30-epoch training?
+  - **(b)** a fixed bank of random convolution kernels shared by all channels, pooled per channel
+    by maximum and by proportion of positive values over unpadded steps (ROCKET, Dempster et al.
+    2020), then the same linear classifier. This is the structure a backbone module would have.
+  - **Prediction:** (b) gains at least 8 points on the ten-dataset average, mostly on
+    JapaneseVowels, Handwriting, Heartbeat, UWaveGestureLibrary and SelfRegulationSCP1; (a) gains
+    little except on JapaneseVowels. **Refuted** if (b) gains under 3 points.
+
+The current head's 60.90% is selected on test (the upstream loop early-stops on test), so it is an
+optimistic baseline; the diagnostics select on training data only.
+
+**Done.**
+- **A1, PEMS:** ridge regressions on PEMS03, PEMS04, PEMS07 and PEMS08 (input 96, horizon 12). Each
+  was fitted on up to two million sensor-windows of the training split, with the penalty chosen on
+  validation and test MAE read once on the original scale. Splits, scaling and test stride follow
+  the PEMS loader exactly.
+- **A2, classification:** (a) and (b) on the ten UEA datasets, with the classification loader's
+  normalisation and padding. (b) used 100 kernels and three kernel draws. A follow-up (c), not
+  pre-registered, feeds (a) and (b) to one readout together. It was added after (b) lost on the
+  three datasets where position in the recording matters.
+
+**Found.**
+- **A1: the prediction failed on both counts. Nonlinearity, not other sensors, is the main lever.**
+  Average test MAE over the four datasets (local). "Gap closed" is the share of the distance from
+  the control to local TimeMixer (17.51):
+
+  | Ridge model | Test MAE | Gap closed |
+  |---|---:|---:|
+  | control: own history (SparseTSF form) | 25.76 | — |
+  | + window level | 24.63 | 14% |
+  | + 10 neighbours, chosen per window | 23.93 | 22% |
+  | + 20 neighbours, chosen per window | 23.61 | 26% |
+  | + 10 fixed neighbours (training correlation) | 23.35 | 29% |
+  | + level + nonlinear features | 21.65 | 50% |
+  | + 10 neighbours + level + nonlinear | 21.17 | 56% |
+
+  - **The control is trusted.** It lands within 1–2% of trained SparseTSFPlus on every dataset
+    (average 25.76 against 25.45, seed 2021).
+  - **Neighbours close 22–29% of the gap, not half.** The stated refutation (under 10%) is not met,
+    so information from other sensors is real but secondary. Neighbours chosen inside each window,
+    which would transfer between datasets, lose little to fixed ones (22% against 29%).
+  - **Nonlinearity closes 36% on top of the level** (24.63 → 21.65), against a predicted under 10%.
+    It is the largest effect on all four datasets (43–59% of the gap together with the level).
+    Random features are a lower bound on what a trained nonlinear map could do.
+  - **The two overlap.** Once the map is nonlinear, ten neighbours add only another 6%
+    (21.65 → 21.17).
+  - **The window level alone is worth −4.4%** (14% of the gap). It is one number per window, which
+    SparseTSF subtracts and adds back unchanged. Letting the forecast depend on it lets traffic
+    revert toward typical flow, at one weight per output step.
+  - **Sensors do not lead each other usefully.** Correlation between sensor pairs peaks at lag 0
+    or 1 step (5 minutes), and the best lag raises it by only 0.02–0.05. Lagged channel context is
+    not worth a module.
+  - **The best ridge model still leaves 44% of the gap** (21.17 against 17.51). That remainder needs
+    more than a fixed nonlinear map per sensor: trained features, or TimeMixer's joint embedding of
+    all sensors.
+- **A2: the bank's prediction held; the head's did not.** Test accuracy (%, local). The trained
+  column is selected on test, and, as found below, trained at a twenty-fifth of its intended
+  learning rate:
+
+  | Dataset | Trained flatten head | (a) Head input, ridge | (b) Conv bank | (c) Both |
+  |---|---:|---:|---:|---:|
+  | EthanolConcentration | 29.28 | 23.19 | 28.39 ± 2.93 | 26.24 ± 1.12 |
+  | FaceDetection | 68.59 | 63.14 | 57.60 ± 0.15 | 62.97 ± 0.90 |
+  | Handwriting | 8.59 | 20.82 | 45.88 ± 0.33 | 36.55 ± 0.29 |
+  | Heartbeat | 54.63 | 72.20 | 76.10 ± 0.40 | 72.52 ± 0.23 |
+  | JapaneseVowels | 61.62 | 91.62 | 96.94 ± 0.34 | 96.85 ± 0.13 |
+  | PEMS-SF | 84.39 | 83.82 | 75.53 ± 0.27 | 81.89 ± 0.27 |
+  | SelfRegulationSCP1 | 82.25 | 75.77 | 78.04 ± 1.53 | 78.95 ± 0.70 |
+  | SelfRegulationSCP2 | 52.78 | 47.78 | 53.89 ± 1.64 | 48.52 ± 0.69 |
+  | SpokenArabicDigits | 94.04 | 93.13 | 99.33 ± 0.18 | 99.14 ± 0.10 |
+  | UWaveGestureLibrary | 72.81 | 76.56 | 90.00 ± 1.02 | 90.83 ± 0.53 |
+  | **Average** | **60.90** | **64.80** | **70.17** | **69.44** |
+
+  - **(b) gains 9.3 points**, above the predicted 8. Four of the five predicted datasets gain
+    17–37 points (JapaneseVowels, Handwriting, Heartbeat, UWaveGestureLibrary). The fifth,
+    SelfRegulationSCP1, loses 4. Its readout grows with channels × kernels rather than with
+    length, so it is smaller than the flatten head on five of the ten datasets.
+  - **(b) loses where position matters.** FaceDetection (−11.0), PEMS-SF (−8.9) and
+    SelfRegulationSCP1 (−4.2) are recordings aligned to an event or a clock. There *when* a
+    pattern occurs carries the class, and pooling over time discards it.
+  - **(a) gains more than predicted** (+3.9 on average: Heartbeat +17.6, Handwriting +12.2,
+    JapaneseVowels +30.0). The same linear form, fitted properly, beats the trained head. On those
+    datasets the head is limited by its training, not its form.
+  - **(c) does not combine the two.** It averages 69.44, below (b). It recovers position on
+    FaceDetection (+5.4 over b) and PEMS-SF (+6.4), but loses on the small datasets (Handwriting
+    −9.3, SelfRegulationSCP2 −5.4). One shared penalty cannot weight two blocks of features that
+    need different regularisation.
+- **Why the trained head is under-trained: the classification loop never applies its learning-rate
+  schedule.** The loop builds a one-cycle schedule but never advances it. Creating the schedule sets
+  the rate to its starting value, 1/25 of the configured one (4e-5 instead of 1e-3), and the
+  adjustment every five epochs re-applies that same value. Every local classification run therefore
+  trained at 4e-5 for at most 30 epochs:
+  - **Models affected:** SparseTSF, every SparseTSFPlus classification ablation, and TimeMixer.
+  - **SparseTSF:** on JapaneseVowels its training loss moved from 2.20 to 2.09 in 30 epochs
+    (chance is 2.20), with accuracy still rising at the last epoch.
+  - **TimeMixer:** on the same dataset its loss moved from 2.18 to 2.02 (test accuracy 46.5%). On
+    Handwriting it reached 6.4% against 3.8% for chance.
+  - **Source:** the code is upstream TimeMixer's, untouched by this fork. The other four loops
+    advance their schedule every batch and are unaffected.
+  - **Consequences:**
+    - The local classification column understates both models.
+    - The rejection of pooled readouts in Section 3.12 of the progress report (average 60.9 →
+      36.7) may say more about training than about pooling: UWaveGestureLibrary sat at 9.4%,
+      near chance.
+    - Part of the gap to published TimeMixer++ (75.9%) is training, not architecture.
+
+**Reports changed.** New: `reports/results_pems_gap_diagnostics.md` and
+`reports/results_classification_diagnostics.md`. The scripts that generate them are new:
+`benchmarks/tools/pems_gap_diagnostics.py` and `benchmarks/tools/classification_diagnostics.py`.
+
+**Next.**
+- **Decision needed first: the classification learning rate.**
+  - **Proposal:** an opt-in switch that advances the schedule as the other loops do. The default
+    stays unchanged, so every existing log still reproduces.
+  - **Re-runs:** classification for SparseTSF, fixed SparseTSFPlus and TimeMixer, then the pooled
+    readout of Section 3.12 again.
+  - **Reporting:** both tables are kept, and the new one is labelled as a deviation from the
+    upstream loop.
+  - **Why first:** no classification module can be judged until the baseline is trained.
+- **Phase B, PEMS: one candidate unit in the shared forecasting backbone.**
+  - **Design:**
+    - A window-level term: twelve weights, starting at zero.
+    - A small nonlinear map on each channel's centred window and level, behind a gate starting at
+      zero.
+    - Shared by all channels, so no parameter depends on the channel count.
+  - **Check:** because it changes the shared backbone, it must be screened on ETT, Weather, M4 and
+    PEMS, not only PEMS. Phase mixing showed that small sets overfit.
+- **Phase B, classification (after the re-run):** the convolution bank as a backbone module.
+  - **Problem:** (c) shows a plain concatenation does not let one readout use position and shape
+    together.
+  - **First, on CPU:** a cheap diagnostic that regularises the two blocks separately.
+  - **Then:** a learned gate between a pooled readout and a positional readout.
+
+---
+
 ## 2026-10-23 — Progress report for the supervisor (PDF and Markdown)
 
 **Planned.** One document for the supervision meeting that shows the state of the comparison two

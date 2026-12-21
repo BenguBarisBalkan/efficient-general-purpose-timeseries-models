@@ -1,0 +1,141 @@
+Args in experiment:
+Namespace(activation='gelu', anomaly_ratio=0.25, batch_size=16, c_out=7, channel_independence=1, checkpoints='./checkpoints/', cls_lr_schedule='onecycle', comment='none', d_ff=32, d_layers=1, d_model=16, data='UEA', data_path='ETTh1.csv', dec_in=7, decomp_method='moving_avg', des='ClsP', devices='0,1', distil=True, down_sampling_layers=0, down_sampling_method='avg', down_sampling_window=1, drop_last=True, dropout=0.1, e_layers=2, embed='timeF', emissions_file='emissions.csv', emissions_output_dir='.', enc_in=1, factor=1, features='M', freq='h', gpu=0, inverse=False, is_training=1, itr=1, label_len=48, learning_rate=0.001, loss='MSE', lradj='TST', mask_rate=0.125, model='SparseTSFPlus', model_id='CLSP_UWaveGestureLibrary_segpool_p25_oc', model_type='linear', moving_avg=25, n_heads=8, num_kernels=6, num_workers=0, output_attention=False, p_hidden_dims=[128, 128], p_hidden_layers=2, patience=10, pct_start=0.2, percent=100, period_len=25, pred_len=0, root_path='<workspace>\\dataset\\UWaveGestureLibrary', seasonal_patterns='Monthly', seed=2021, seq_len=96, stream_metrics=0, stsf_channel_mix='off', stsf_cls_head='segpool', stsf_cls_segments=8, stsf_decomp='off', stsf_decomp_kernel=25, stsf_diag_mask=0, stsf_impute_passes=1, stsf_linear_bias=0, stsf_mask_conv=0, stsf_pad_fold=0, stsf_periods='', stsf_phase_complete=0, stsf_phase_gate=0, stsf_phase_kernel=3, stsf_phase_mask=0, stsf_phase_mix='off', stsf_phase_rank=0, stsf_refine_gate=0, stsf_revin=0, stsf_revin_affine=0, target='OT', task_name='classification', top_k=5, track_emissions=0, train_epochs=30, use_amp=False, use_future_temporal_feature=0, use_gpu=True, use_multi_gpu=False, use_norm=1)
+Use GPU: cuda:0
+120
+TRAIN 120
+320
+TEST 320
+trainable_params:225
+units:cls_head=segpool
+>>>>>>>start training : classification_CLSP_UWaveGestureLibrary_segpool_p25_oc_none_SparseTSFPlus_UEA_sl96_pl0_dm16_nh8_el2_dl1_df32_fc1_ebtimeF_dtTrue_ClsP_0>>>>>>>>>>>>>>>>>>>>>>>>>>
+120
+TRAIN 120
+320
+TEST 320
+320
+TEST 320
+Epoch: 1 cost time: 1.9834322929382324
+Learning rate after epoch 1: 1.070e-04
+Epoch: 1, Steps: 8 | Train Loss: 2.166 Vali Loss: 2.158 Vali Acc: 0.087 Test Loss: 2.158 Test Acc: 0.087
+Validation loss decreased (inf --> -0.087500).  Saving model ...
+Epoch: 2 cost time: 0.04760575294494629
+Learning rate after epoch 2: 2.893e-04
+Epoch: 2, Steps: 8 | Train Loss: 2.147 Vali Loss: 2.151 Vali Acc: 0.097 Test Loss: 2.151 Test Acc: 0.097
+Validation loss decreased (-0.087500 --> -0.096875).  Saving model ...
+Epoch: 3 cost time: 0.04740548133850098
+Learning rate after epoch 3: 5.360e-04
+Epoch: 3, Steps: 8 | Train Loss: 2.140 Vali Loss: 2.135 Vali Acc: 0.100 Test Loss: 2.135 Test Acc: 0.100
+Validation loss decreased (-0.096875 --> -0.100000).  Saving model ...
+Epoch: 4 cost time: 0.03220629692077637
+Learning rate after epoch 4: 7.783e-04
+Epoch: 4, Steps: 8 | Train Loss: 2.118 Vali Loss: 2.113 Vali Acc: 0.106 Test Loss: 2.113 Test Acc: 0.106
+Validation loss decreased (-0.100000 --> -0.106250).  Saving model ...
+Epoch: 5 cost time: 0.031494140625
+Learning rate after epoch 5: 9.484e-04
+Epoch: 5, Steps: 8 | Train Loss: 2.094 Vali Loss: 2.089 Vali Acc: 0.113 Test Loss: 2.089 Test Acc: 0.113
+Validation loss decreased (-0.106250 --> -0.112500).  Saving model ...
+Epoch: 6 cost time: 0.031723976135253906
+Learning rate after epoch 6: 9.999e-04
+Epoch: 6, Steps: 8 | Train Loss: 2.070 Vali Loss: 2.067 Vali Acc: 0.141 Test Loss: 2.067 Test Acc: 0.141
+Validation loss decreased (-0.112500 --> -0.140625).  Saving model ...
+Epoch: 7 cost time: 0.03191494941711426
+Learning rate after epoch 7: 9.946e-04
+Epoch: 7, Steps: 8 | Train Loss: 2.056 Vali Loss: 2.047 Vali Acc: 0.153 Test Loss: 2.047 Test Acc: 0.153
+Validation loss decreased (-0.140625 --> -0.153125).  Saving model ...
+Epoch: 8 cost time: 0.047524452209472656
+Learning rate after epoch 8: 9.808e-04
+Epoch: 8, Steps: 8 | Train Loss: 2.033 Vali Loss: 2.023 Vali Acc: 0.188 Test Loss: 2.023 Test Acc: 0.188
+Validation loss decreased (-0.153125 --> -0.187500).  Saving model ...
+Epoch: 9 cost time: 0.031946659088134766
+Learning rate after epoch 9: 9.587e-04
+Epoch: 9, Steps: 8 | Train Loss: 1.984 Vali Loss: 1.996 Vali Acc: 0.219 Test Loss: 1.996 Test Acc: 0.219
+Validation loss decreased (-0.187500 --> -0.218750).  Saving model ...
+Epoch: 10 cost time: 0.03150439262390137
+Learning rate after epoch 10: 9.289e-04
+Epoch: 10, Steps: 8 | Train Loss: 1.955 Vali Loss: 1.961 Vali Acc: 0.244 Test Loss: 1.961 Test Acc: 0.244
+Validation loss decreased (-0.218750 --> -0.243750).  Saving model ...
+Epoch: 11 cost time: 0.02442193031311035
+Learning rate after epoch 11: 8.916e-04
+Epoch: 11, Steps: 8 | Train Loss: 1.919 Vali Loss: 1.920 Vali Acc: 0.253 Test Loss: 1.920 Test Acc: 0.253
+Validation loss decreased (-0.243750 --> -0.253125).  Saving model ...
+Epoch: 12 cost time: 0.03178215026855469
+Learning rate after epoch 12: 8.477e-04
+Epoch: 12, Steps: 8 | Train Loss: 1.889 Vali Loss: 1.876 Vali Acc: 0.281 Test Loss: 1.876 Test Acc: 0.281
+Validation loss decreased (-0.253125 --> -0.281250).  Saving model ...
+Epoch: 13 cost time: 0.03188300132751465
+Learning rate after epoch 13: 7.979e-04
+Epoch: 13, Steps: 8 | Train Loss: 1.811 Vali Loss: 1.829 Vali Acc: 0.303 Test Loss: 1.829 Test Acc: 0.303
+Validation loss decreased (-0.281250 --> -0.303125).  Saving model ...
+Epoch: 14 cost time: 0.02779078483581543
+Learning rate after epoch 14: 7.429e-04
+Epoch: 14, Steps: 8 | Train Loss: 1.770 Vali Loss: 1.778 Vali Acc: 0.328 Test Loss: 1.778 Test Acc: 0.328
+Validation loss decreased (-0.303125 --> -0.328125).  Saving model ...
+Epoch: 15 cost time: 0.032079219818115234
+Learning rate after epoch 15: 6.838e-04
+Epoch: 15, Steps: 8 | Train Loss: 1.712 Vali Loss: 1.729 Vali Acc: 0.353 Test Loss: 1.729 Test Acc: 0.353
+Validation loss decreased (-0.328125 --> -0.353125).  Saving model ...
+Epoch: 16 cost time: 0.0320429801940918
+Learning rate after epoch 16: 6.215e-04
+Epoch: 16, Steps: 8 | Train Loss: 1.645 Vali Loss: 1.679 Vali Acc: 0.388 Test Loss: 1.679 Test Acc: 0.388
+Validation loss decreased (-0.353125 --> -0.387500).  Saving model ...
+Epoch: 17 cost time: 0.03229022026062012
+Learning rate after epoch 17: 5.571e-04
+Epoch: 17, Steps: 8 | Train Loss: 1.595 Vali Loss: 1.633 Vali Acc: 0.419 Test Loss: 1.633 Test Acc: 0.419
+Validation loss decreased (-0.387500 --> -0.418750).  Saving model ...
+Epoch: 18 cost time: 0.0320887565612793
+Learning rate after epoch 18: 4.918e-04
+Epoch: 18, Steps: 8 | Train Loss: 1.541 Vali Loss: 1.590 Vali Acc: 0.438 Test Loss: 1.590 Test Acc: 0.438
+Validation loss decreased (-0.418750 --> -0.437500).  Saving model ...
+Epoch: 19 cost time: 0.031592369079589844
+Learning rate after epoch 19: 4.266e-04
+Epoch: 19, Steps: 8 | Train Loss: 1.493 Vali Loss: 1.553 Vali Acc: 0.456 Test Loss: 1.553 Test Acc: 0.456
+Validation loss decreased (-0.437500 --> -0.456250).  Saving model ...
+Epoch: 20 cost time: 0.031766653060913086
+Learning rate after epoch 20: 3.627e-04
+Epoch: 20, Steps: 8 | Train Loss: 1.451 Vali Loss: 1.522 Vali Acc: 0.469 Test Loss: 1.522 Test Acc: 0.469
+Validation loss decreased (-0.456250 --> -0.468750).  Saving model ...
+Epoch: 21 cost time: 0.03183484077453613
+Learning rate after epoch 21: 3.011e-04
+Epoch: 21, Steps: 8 | Train Loss: 1.432 Vali Loss: 1.495 Vali Acc: 0.481 Test Loss: 1.495 Test Acc: 0.481
+Validation loss decreased (-0.468750 --> -0.481250).  Saving model ...
+Epoch: 22 cost time: 0.032037973403930664
+Learning rate after epoch 22: 2.430e-04
+Epoch: 22, Steps: 8 | Train Loss: 1.383 Vali Loss: 1.473 Vali Acc: 0.491 Test Loss: 1.473 Test Acc: 0.491
+Validation loss decreased (-0.481250 --> -0.490625).  Saving model ...
+Epoch: 23 cost time: 0.03161811828613281
+Learning rate after epoch 23: 1.892e-04
+Epoch: 23, Steps: 8 | Train Loss: 1.384 Vali Loss: 1.456 Vali Acc: 0.497 Test Loss: 1.456 Test Acc: 0.497
+Validation loss decreased (-0.490625 --> -0.496875).  Saving model ...
+Epoch: 24 cost time: 0.01934337615966797
+Learning rate after epoch 24: 1.407e-04
+Epoch: 24, Steps: 8 | Train Loss: 1.370 Vali Loss: 1.443 Vali Acc: 0.506 Test Loss: 1.443 Test Acc: 0.506
+Validation loss decreased (-0.496875 --> -0.506250).  Saving model ...
+Epoch: 25 cost time: 0.03181171417236328
+Learning rate after epoch 25: 9.840e-05
+Epoch: 25, Steps: 8 | Train Loss: 1.348 Vali Loss: 1.434 Vali Acc: 0.509 Test Loss: 1.434 Test Acc: 0.509
+Validation loss decreased (-0.506250 --> -0.509375).  Saving model ...
+Epoch: 26 cost time: 0.040404319763183594
+Learning rate after epoch 26: 6.296e-05
+Epoch: 26, Steps: 8 | Train Loss: 1.330 Vali Loss: 1.428 Vali Acc: 0.516 Test Loss: 1.428 Test Acc: 0.516
+Validation loss decreased (-0.509375 --> -0.515625).  Saving model ...
+Epoch: 27 cost time: 0.03168892860412598
+Learning rate after epoch 27: 3.500e-05
+Epoch: 27, Steps: 8 | Train Loss: 1.329 Vali Loss: 1.425 Vali Acc: 0.516 Test Loss: 1.425 Test Acc: 0.516
+Validation loss decreased (-0.515625 --> -0.515625).  Saving model ...
+Epoch: 28 cost time: 0.032146453857421875
+Learning rate after epoch 28: 1.499e-05
+Epoch: 28, Steps: 8 | Train Loss: 1.333 Vali Loss: 1.423 Vali Acc: 0.516 Test Loss: 1.423 Test Acc: 0.516
+Validation loss decreased (-0.515625 --> -0.515625).  Saving model ...
+Epoch: 29 cost time: 0.03176403045654297
+Learning rate after epoch 29: 3.280e-06
+Epoch: 29, Steps: 8 | Train Loss: 1.358 Vali Loss: 1.422 Vali Acc: 0.516 Test Loss: 1.422 Test Acc: 0.516
+Validation loss decreased (-0.515625 --> -0.515625).  Saving model ...
+Epoch: 30 cost time: 0.03156423568725586
+Learning rate after epoch 30: 7.093e-08
+Epoch: 30, Steps: 8 | Train Loss: 1.321 Vali Loss: 1.422 Vali Acc: 0.516 Test Loss: 1.422 Test Acc: 0.516
+Validation loss decreased (-0.515625 --> -0.515625).  Saving model ...
+>>>>>>>testing : classification_CLSP_UWaveGestureLibrary_segpool_p25_oc_none_SparseTSFPlus_UEA_sl96_pl0_dm16_nh8_el2_dl1_df32_fc1_ebtimeF_dtTrue_ClsP_0<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+320
+TEST 320
+test shape: torch.Size([320, 8]) torch.Size([320, 1])
+accuracy:0.515625

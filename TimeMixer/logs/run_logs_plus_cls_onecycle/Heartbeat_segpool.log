@@ -1,0 +1,86 @@
+Args in experiment:
+Namespace(activation='gelu', anomaly_ratio=0.25, batch_size=16, c_out=7, channel_independence=1, checkpoints='./checkpoints/', cls_lr_schedule='onecycle', comment='none', d_ff=32, d_layers=1, d_model=16, data='UEA', data_path='ETTh1.csv', dec_in=7, decomp_method='moving_avg', des='ClsP', devices='0,1', distil=True, down_sampling_layers=0, down_sampling_method='avg', down_sampling_window=1, drop_last=True, dropout=0.1, e_layers=2, embed='timeF', emissions_file='emissions.csv', emissions_output_dir='.', enc_in=1, factor=1, features='M', freq='h', gpu=0, inverse=False, is_training=1, itr=1, label_len=48, learning_rate=0.001, loss='MSE', lradj='TST', mask_rate=0.125, model='SparseTSFPlus', model_id='CLSP_Heartbeat_segpool_oc', model_type='linear', moving_avg=25, n_heads=8, num_kernels=6, num_workers=0, output_attention=False, p_hidden_dims=[128, 128], p_hidden_layers=2, patience=10, pct_start=0.2, percent=100, period_len=1, pred_len=0, root_path='<workspace>\\dataset\\Heartbeat', seasonal_patterns='Monthly', seed=2021, seq_len=96, stream_metrics=0, stsf_channel_mix='off', stsf_cls_head='segpool', stsf_cls_segments=8, stsf_decomp='off', stsf_decomp_kernel=25, stsf_diag_mask=0, stsf_impute_passes=1, stsf_linear_bias=0, stsf_mask_conv=0, stsf_pad_fold=0, stsf_periods='', stsf_phase_complete=0, stsf_phase_gate=0, stsf_phase_kernel=3, stsf_phase_mask=0, stsf_phase_mix='off', stsf_phase_rank=0, stsf_refine_gate=0, stsf_revin=0, stsf_revin_affine=0, target='OT', task_name='classification', top_k=5, track_emissions=0, train_epochs=30, use_amp=False, use_future_temporal_feature=0, use_gpu=True, use_multi_gpu=False, use_norm=1)
+Use GPU: cuda:0
+204
+TRAIN 204
+205
+TEST 205
+trainable_params:979
+units:cls_head=segpool
+>>>>>>>start training : classification_CLSP_Heartbeat_segpool_oc_none_SparseTSFPlus_UEA_sl96_pl0_dm16_nh8_el2_dl1_df32_fc1_ebtimeF_dtTrue_ClsP_0>>>>>>>>>>>>>>>>>>>>>>>>>>
+204
+TRAIN 204
+205
+TEST 205
+205
+TEST 205
+Epoch: 1 cost time: 2.6315226554870605
+Learning rate after epoch 1: 1.059e-04
+Epoch: 1, Steps: 13 | Train Loss: 0.696 Vali Loss: 0.691 Vali Acc: 0.507 Test Loss: 0.691 Test Acc: 0.507
+Validation loss decreased (inf --> -0.507317).  Saving model ...
+Epoch: 2 cost time: 0.1295924186706543
+Learning rate after epoch 2: 2.857e-04
+Epoch: 2, Steps: 13 | Train Loss: 0.694 Vali Loss: 0.689 Vali Acc: 0.634 Test Loss: 0.690 Test Acc: 0.634
+Validation loss decreased (-0.507317 --> -0.634146).  Saving model ...
+Epoch: 3 cost time: 0.13436532020568848
+Learning rate after epoch 3: 5.298e-04
+Epoch: 3, Steps: 13 | Train Loss: 0.689 Vali Loss: 0.687 Vali Acc: 0.717 Test Loss: 0.687 Test Acc: 0.717
+Validation loss decreased (-0.634146 --> -0.717073).  Saving model ...
+Epoch: 4 cost time: 0.13777875900268555
+Learning rate after epoch 4: 7.712e-04
+Epoch: 4, Steps: 13 | Train Loss: 0.683 Vali Loss: 0.683 Vali Acc: 0.717 Test Loss: 0.683 Test Acc: 0.717
+Validation loss decreased (-0.717073 --> -0.717073).  Saving model ...
+Epoch: 5 cost time: 0.16098237037658691
+Learning rate after epoch 5: 9.436e-04
+Epoch: 5, Steps: 13 | Train Loss: 0.676 Vali Loss: 0.678 Vali Acc: 0.722 Test Loss: 0.679 Test Acc: 0.722
+Validation loss decreased (-0.717073 --> -0.721951).  Saving model ...
+Epoch: 6 cost time: 0.1457831859588623
+Learning rate after epoch 6: 1.000e-03
+Epoch: 6, Steps: 13 | Train Loss: 0.667 Vali Loss: 0.674 Vali Acc: 0.727 Test Loss: 0.674 Test Acc: 0.727
+Validation loss decreased (-0.721951 --> -0.726829).  Saving model ...
+Epoch: 7 cost time: 0.12420535087585449
+Learning rate after epoch 7: 9.950e-04
+Epoch: 7, Steps: 13 | Train Loss: 0.660 Vali Loss: 0.669 Vali Acc: 0.722 Test Loss: 0.670 Test Acc: 0.722
+EarlyStopping counter: 1 out of 10
+Epoch: 8 cost time: 0.12650680541992188
+Learning rate after epoch 8: 9.816e-04
+Epoch: 8, Steps: 13 | Train Loss: 0.652 Vali Loss: 0.666 Vali Acc: 0.717 Test Loss: 0.666 Test Acc: 0.717
+EarlyStopping counter: 2 out of 10
+Epoch: 9 cost time: 0.12573575973510742
+Learning rate after epoch 9: 9.600e-04
+Epoch: 9, Steps: 13 | Train Loss: 0.645 Vali Loss: 0.663 Vali Acc: 0.712 Test Loss: 0.663 Test Acc: 0.712
+EarlyStopping counter: 3 out of 10
+Epoch: 10 cost time: 0.12285614013671875
+Learning rate after epoch 10: 9.305e-04
+Epoch: 10, Steps: 13 | Train Loss: 0.639 Vali Loss: 0.660 Vali Acc: 0.712 Test Loss: 0.660 Test Acc: 0.712
+EarlyStopping counter: 4 out of 10
+Epoch: 11 cost time: 0.11967182159423828
+Learning rate after epoch 11: 8.936e-04
+Epoch: 11, Steps: 13 | Train Loss: 0.632 Vali Loss: 0.657 Vali Acc: 0.712 Test Loss: 0.657 Test Acc: 0.712
+EarlyStopping counter: 5 out of 10
+Epoch: 12 cost time: 0.12107062339782715
+Learning rate after epoch 12: 8.500e-04
+Epoch: 12, Steps: 13 | Train Loss: 0.627 Vali Loss: 0.655 Vali Acc: 0.712 Test Loss: 0.655 Test Acc: 0.712
+EarlyStopping counter: 6 out of 10
+Epoch: 13 cost time: 0.13124775886535645
+Learning rate after epoch 13: 8.004e-04
+Epoch: 13, Steps: 13 | Train Loss: 0.622 Vali Loss: 0.652 Vali Acc: 0.712 Test Loss: 0.652 Test Acc: 0.712
+EarlyStopping counter: 7 out of 10
+Epoch: 14 cost time: 0.12136268615722656
+Learning rate after epoch 14: 7.456e-04
+Epoch: 14, Steps: 13 | Train Loss: 0.617 Vali Loss: 0.650 Vali Acc: 0.712 Test Loss: 0.651 Test Acc: 0.712
+EarlyStopping counter: 8 out of 10
+Epoch: 15 cost time: 0.12498044967651367
+Learning rate after epoch 15: 6.867e-04
+Epoch: 15, Steps: 13 | Train Loss: 0.611 Vali Loss: 0.649 Vali Acc: 0.717 Test Loss: 0.649 Test Acc: 0.717
+EarlyStopping counter: 9 out of 10
+Epoch: 16 cost time: 0.11345076560974121
+Learning rate after epoch 16: 6.245e-04
+Epoch: 16, Steps: 13 | Train Loss: 0.608 Vali Loss: 0.647 Vali Acc: 0.717 Test Loss: 0.646 Test Acc: 0.717
+EarlyStopping counter: 10 out of 10
+Early stopping
+>>>>>>>testing : classification_CLSP_Heartbeat_segpool_oc_none_SparseTSFPlus_UEA_sl96_pl0_dm16_nh8_el2_dl1_df32_fc1_ebtimeF_dtTrue_ClsP_0<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+205
+TEST 205
+test shape: torch.Size([205, 2]) torch.Size([205, 1])
+accuracy:0.7268292682926829

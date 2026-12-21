@@ -60,3 +60,43 @@ The 10 standard multivariate UEA archives used by TSLib / TimesNet / TimeMixer++
 | _TimeMixer++ (paper)_ | _75.9_ | _10_ |
 | _TimesNet (paper)_ | _73.6_ | _10_ |
 <!-- AUTO_CLASSIFICATION_RESULTS_END -->
+
+<!-- AUTO_CLS_SCHEDULE_START -->
+## Learning-rate schedule applied (deviation from the upstream loop)
+
+Upstream's classification loop builds a one-cycle learning-rate schedule (peak `lr=0.001`, 20%
+warm-up, cosine decay) but never advances it. Building it sets the rate to its starting value,
+`lr / 25 = 4e-5`, and the adjustment every five epochs re-applies that value. So every run in the
+table above trained at 4e-5 throughout. **One-cycle** below advances the schedule every batch, as
+the long-term, short-term, imputation and anomaly loops already do (`--cls_lr_schedule onecycle`);
+nothing else changes. **Upstream** is the original behaviour; its seed-2021 cells are the runs
+above. All numbers are **local**. The loop still early-stops on test accuracy, so every cell is
+optimistic in the same way (a sensitivity analysis, not a held-out result).
+
+Cells are mean ± standard deviation over the seeds shown. A difference is a **finding** only if it
+has the same sign on every one of three seeds and its mean exceeds twice the standard deviation of
+the per-seed differences.
+
+Seeds: 2021, 2022, 2023.
+
+| Dataset | SparseTSF: upstream | SparseTSF: one-cycle | TimeMixer: upstream | TimeMixer: one-cycle |
+|---|---:|---:|---:|---:|
+| EthanolConcentration | 30.80 ± 2.15 (2) | 28.26 ± 0.58 | 26.81 ± 0.27 (2) | 28.90 ± 1.32 |
+| FaceDetection | 68.43 ± 0.22 (2) | 66.78 ± 0.40 | 68.88 ± 1.63 (2) | 69.14 ± 1.07 |
+| Handwriting | 8.24 ± 0.50 (2) | 19.02 ± 2.92 | 5.29 ± 1.50 (2) | 23.49 ± 3.18 |
+| Heartbeat | 57.07 ± 3.45 (2) | 61.46 ± 2.53 | 74.63 ± 1.38 (2) | 74.96 ± 1.23 |
+| JapaneseVowels | 55.81 ± 8.22 (2) | 91.89 ± 0.47 | 40.41 ± 8.60 (2) | 90.63 ± 3.59 |
+| PEMS-SF | 84.68 ± 0.41 (2) | 83.24 ± 1.00 | 76.01 ± 3.68 (2) | 87.09 ± 2.85 |
+| SelfRegulationSCP1 | 81.40 ± 1.21 (2) | 81.80 ± 0.71 | 90.27 ± 0.72 (2) | 91.24 ± 1.20 |
+| SelfRegulationSCP2 | 52.78 ± 0.00 (2) | 53.33 ± 0.00 | 55.28 ± 1.18 (2) | 54.81 ± 4.49 |
+| SpokenArabicDigits | 94.61 ± 0.80 (2) | 95.94 ± 0.09 | 95.88 ± 0.48 (2) | 98.67 ± 0.46 |
+| UWaveGestureLibrary | 73.12 ± 0.44 (2) | 80.94 ± 0.31 | 67.97 ± 13.04 (2) | 86.77 ± 1.60 |
+| **Average (10 datasets)** | **60.69 ± 0.29** (2) | **66.27 ± 0.54** | **60.14 ± 3.15** (2) | **70.57 ± 0.73** |
+
+**One-cycle minus upstream, ten-dataset average (points):**
+
+| Model | Per seed | Mean ± std | Finding? |
+|---|---|---:|---|
+| SparseTSF | 2021: +4.77, 2022: +5.92 | +5.35 | needs 3 seeds (2 so far) |
+| TimeMixer | 2021: +8.83, 2022: +11.86 | +10.34 | needs 3 seeds (2 so far) |
+<!-- AUTO_CLS_SCHEDULE_END -->

@@ -88,7 +88,9 @@ supervisor). Do not re-run an idea below without a new reason, and state that re
   small sets); iterative refinement (largest gain, 0 params) with its ReZero gate; mask-aware
   aggregation (partial conv); learned-trend decomposition (flat trend is harmful).
 - **Rejected:** multi-period ensemble (inconsistent); leave-one-out reconstruction (SMD +0.5 F1, PSM
-  −2.0); pooled classification readouts (average 60.9 → 36.7; only Heartbeat gains); RevIN (provably
+  −2.0); pooled classification readouts (average 60.9 → 36.7; only Heartbeat gains; re-tested with the
+  lr schedule applied: statistics pooling 45.4 and segment pooling 59.4 against 65.7, segment
+  pooling wins on SCP1, Heartbeat, PEMS-SF and FaceDetection); RevIN (provably
   a no-op on SparseTSF); low-rank phase mixing (never beats full); gate on phase mixing (no effect);
   phase mixing on complete inputs only (+23–42% on Electricity); FFT period rule (picks 48,
   already measured worse).
@@ -190,6 +192,10 @@ venv/Scripts/python.exe benchmarks/run_sparsetsf_plus_suite.py            # both
 venv/Scripts/python.exe benchmarks/run_sparsetsf_plus_suite.py --only pems,longterm --versions chcorr --keys PEMS03,ETTh1_pred96  # a candidate, some cells
 venv/Scripts/python.exe benchmarks/run_seed_repeats.py                    # seeds 2022/2023 of the headline comparisons
 venv/Scripts/python.exe benchmarks/tools/fft_periods.py                   # which period an FFT rule would pick (no training)
+venv/Scripts/python.exe benchmarks/run_classification_benchmarks.py --schedule onecycle --seeds 2021,2022,2023  # lr schedule applied
+venv/Scripts/python.exe benchmarks/tools/pems_gap_diagnostics.py          # CPU: what closes the PEMS gap (closed-form ridge)
+venv/Scripts/python.exe benchmarks/tools/classification_diagnostics.py    # CPU: ridge heads and random-kernel bank on UEA
+venv/Scripts/python.exe benchmarks/tools/build_pems_classification_report.py --pdf --docx  # PEMS/classification report
 venv/Scripts/python.exe benchmarks/tools/assert_sparsetsf_plus_equiv.py   # THE GATE (see below)
 venv/Scripts/python.exe benchmarks/tools/scrub_log_paths.py --apply       # BEFORE committing new logs
 ```
@@ -378,6 +384,15 @@ If you relocate any of these, the `REPO_ROOT`-relative path constants at the top
   substring and would silently corrupt every existing results table. Keep new metric labels uppercase.
 - **Classification uses `optim.RAdam`, absent in torch 1.7.1** — `exp/exp_classification.py` falls back
   to Adam when RAdam is missing (model-agnostic; keeps RAdam on newer torch).
+- **The upstream classification loop never advances its learning-rate schedule.** It builds
+  `OneCycleLR(max_lr=lr)`, which starts at `lr/25`, and never calls `scheduler.step()`. Every
+  October classification number, for every model, trained at 1/25 of the intended rate.
+  `--cls_lr_schedule onecycle` (opt-in; default `upstream` is unchanged and reproduces the old
+  logs exactly) steps it every batch. The runners take `--schedule onecycle`, write to
+  `logs/run_logs_classification_onecycle/` and `logs/run_logs_plus_cls_onecycle/`, and keep both
+  tables. Measured (local, upstream 2 seeds → one-cycle 3 seeds): SparseTSF 60.69 → 66.27,
+  TimeMixer 60.14 → 70.57. Compare classification modules against the one-cycle rows, and never
+  mix the two schedules in one comparison.
 - **4 GB GPU / Windows limits.** Batch sizes are reduced from the papers' values. Solar-Energy,
   Electricity, and Traffic are excluded from the carbon sweep as too heavy. Energy: GPU power is real
   (NVML) but CPU/RAM are TDP estimates (no RAPL on Windows) — treat relative ratios as sound and

@@ -33,9 +33,15 @@ and every model in this repo was trained under it, so cross-model comparisons st
 internally consistent -- but there is no clean validation signal for this task at all.
 Treat these numbers as a sensitivity analysis, not a tuned result, and say so in the report.
 
+LEARNING-RATE CAVEAT (found 2026-12-04). Upstream's classification loop never advances its
+one-cycle schedule, so every run of the first table trained at lr / 25 = 4e-5. `--schedule onecycle`
+re-runs the variants with the schedule applied (`--cls_lr_schedule onecycle`) into their own log
+folder and a second table; the first table is left as it was.
+
 Idempotent: a config whose log already holds an accuracy is skipped.
 
     venv/Scripts/python.exe benchmarks/run_sparsetsf_plus_classification.py
+    venv/Scripts/python.exe benchmarks/run_sparsetsf_plus_classification.py --schedule onecycle
 """
 
 import argparse
@@ -50,6 +56,7 @@ from typing import Dict, List, Optional, Tuple
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DATA_ROOT = REPO_ROOT.parent / "dataset"
 LOGS_DIR = REPO_ROOT / "logs" / "run_logs_plus_cls"
+LOGS_ONECYCLE = REPO_ROOT / "logs" / "run_logs_plus_cls_onecycle"
 MD_PATH = REPO_ROOT / "reports" / "results_sparsetsf_plus_classification.md"
 
 MODEL = "SparseTSFPlus"
@@ -106,8 +113,9 @@ PARAM_PAT = re.compile(r"trainable_params:([0-9]+)")
 EPOCH_PAT = re.compile(r"Epoch:\s+\d+\s+cost time:\s+([0-9]+(?:\.[0-9]+)?)")
 
 
-def log_path_for(ds: str, v: Variant) -> Path:
-    return LOGS_DIR / "{}_{}.log".format(ds, v.name)
+def log_path_for(ds: str, v: Variant, schedule: str = "upstream") -> Path:
+    folder = LOGS_ONECYCLE if schedule == "onecycle" else LOGS_DIR
+    return folder / "{}_{}.log".format(ds, v.name)
 
 
 def parse_log(path: Path):
@@ -128,13 +136,15 @@ def parse_log(path: Path):
     return out
 
 
-def run_one(ds: str, v: Variant) -> None:
-    LOGS_DIR.mkdir(parents=True, exist_ok=True)
+def run_one(ds: str, v: Variant, schedule: str = "upstream") -> None:
+    log = log_path_for(ds, v, schedule)
+    log.parent.mkdir(parents=True, exist_ok=True)
+    onecycle = schedule == "onecycle"
     cmd = [
         sys.executable, "-u", str(REPO_ROOT / "run.py"),
         "--task_name", "classification",
         "--is_training", "1",
-        "--model_id", "CLSP_{}_{}".format(ds, v.name),
+        "--model_id", "CLSP_{}_{}{}".format(ds, v.name, "_oc" if onecycle else ""),
         "--model", MODEL,
         "--data", "UEA",
         "--root_path", str(DATA_ROOT / ds),
@@ -152,10 +162,10 @@ def run_one(ds: str, v: Variant) -> None:
         "--num_workers", "0",
         "--des", DES,
         "--itr", "1",
-    ]
-    print("[RUN] {} {}".format(ds, v.name), flush=True)
+    ] + (["--cls_lr_schedule", "onecycle"] if onecycle else [])
+    print("[RUN] {} {} ({})".format(ds, v.name, schedule), flush=True)
     t0 = time.time()
-    with log_path_for(ds, v).open("w", encoding="utf-8") as f:
+    with log.open("w", encoding="utf-8") as f:
         subprocess.run(cmd, cwd=str(REPO_ROOT), stdout=f, stderr=subprocess.STDOUT, text=True)
     print("      done in {:.0f}s".format(time.time() - t0), flush=True)
 
@@ -187,10 +197,25 @@ def _fmt(v, nd=2):
     return "-" if v is None else "{:.{}f}".format(v, nd)
 
 
-def update_md() -> None:
+def _reference(schedule: str) -> Tuple[Dict[str, Optional[float]], str]:
+    """Reference column: the published (upstream-schedule) SparseTSF accuracies, or SparseTSF's own
+    one-cycle run (seed 2021) for the one-cycle table."""
+    if schedule == "upstream":
+        return dict(PUBLISHED), "SparseTSF published"
+    import run_classification_benchmarks as CLS
+    ref = {}
+    for ds in DATASETS:
+        acc, _, status = CLS.parse_log(CLS.log_path_for(ds, "SparseTSF", "onecycle", CLS.BASE_SEED))
+        ref[ds] = acc if status == "OK" else None
+    return ref, "SparseTSF one-cycle"
+
+
+def _body(schedule: str) -> List[str]:
+    ref, ref_label = _reference(schedule)
+    short = "published" if schedule == "upstream" else "SparseTSF"
     lines: List[str] = []
     lines.append("| Dataset | " + " | ".join(v.name for v in VARIANTS) +
-                 " | SparseTSF published | best vs published |")
+                 " | {} | best vs {} |".format(ref_label, short))
     lines.append("|---|" + "---:|" * (len(VARIANTS) + 2))
 
     sums = {v.name: [] for v in VARIANTS}
@@ -198,23 +223,26 @@ def update_md() -> None:
         cells = []
         best = None
         for v in VARIANTS:
-            r = parse_log(log_path_for(ds, v))
+            r = parse_log(log_path_for(ds, v, schedule))
             if r["acc"] is not None:
                 sums[v.name].append(r["acc"])
                 best = r["acc"] if best is None else max(best, r["acc"])
             cells.append(_fmt(r["acc"]))
-        pub = PUBLISHED[ds]
-        delta = "-" if best is None else "{:+.2f}".format(best - pub)
-        lines.append("| {} | {} | _{:.2f}_ | {} |".format(
-            ds, " | ".join(cells), pub, delta))
+        pub = ref[ds]
+        delta = "-" if best is None or pub is None else "{:+.2f}".format(best - pub)
+        lines.append("| {} | {} | _{}_ | {} |".format(
+            ds, " | ".join(cells), _fmt(pub), delta))
 
     avg_cells = []
     for v in VARIANTS:
         vals = sums[v.name]
         avg_cells.append("**{:.2f}**".format(sum(vals) / len(vals)) if len(vals) == len(DATASETS)
                          else ("{:.2f}*".format(sum(vals) / len(vals)) if vals else "-"))
+    refs = [ref[d] for d in DATASETS]
+    ref_avg = PUBLISHED_AVG if schedule == "upstream" else (
+        sum(refs) / len(refs) if all(r is not None for r in refs) else None)
     lines.append("| **Average** | " + " | ".join(avg_cells) +
-                 " | _{:.2f}_ | |".format(PUBLISHED_AVG))
+                 " | _{}_ | |".format(_fmt(ref_avg)))
     lines.append("")
     lines.append("`*` = partial average over completed datasets only.")
     lines.append("")
@@ -226,7 +254,7 @@ def update_md() -> None:
     for ds in DATASETS:
         cells = []
         for v in VARIANTS:
-            p = parse_log(log_path_for(ds, v))["params"]
+            p = parse_log(log_path_for(ds, v, schedule))["params"]
             cells.append("-" if p is None else "{:,}".format(p))
         lines.append("| {} | {} |".format(ds, " | ".join(cells)))
     lines.append("")
@@ -244,6 +272,23 @@ def update_md() -> None:
         lines.append("- **{}** — {} (`--stsf_cls_head {} --period_len {}`)".format(
             v.name, v.note, v.head, v.period_len))
 
+    return lines
+
+
+OC_START = "<!-- AUTO_PLUS_CLS_ONECYCLE_START -->"
+OC_END = "<!-- AUTO_PLUS_CLS_ONECYCLE_END -->"
+OC_HEADER = """## Re-run with the learning-rate schedule applied
+
+Every run in the table above trained at `lr / 25 = 4e-5`: upstream's classification loop builds a
+one-cycle schedule but never advances it. The same six variants, re-run with the schedule advanced
+every batch (`--cls_lr_schedule onecycle`, peak 0.001), nothing else changed. The reference column
+is SparseTSF's own one-cycle run (`run_classification_benchmarks.py --schedule onecycle`, seed
+2021). Seed 2021, **local**; the test-split selection caveat above applies unchanged.
+"""
+
+
+def update_md() -> None:
+    lines = _body("upstream")
     body = "\n".join(lines)
     MD_PATH.parent.mkdir(parents=True, exist_ok=True)
     if not MD_PATH.exists():
@@ -252,8 +297,14 @@ def update_md() -> None:
     si, ei = text.find(START), text.find(END)
     if si < 0 or ei < 0 or ei <= si:
         raise RuntimeError("Markers not found in " + MD_PATH.name)
-    MD_PATH.write_text(text[: si + len(START)] + "\n" + body + "\n" + text[ei:],
-                       encoding="utf-8")
+    text = text[: si + len(START)] + "\n" + body + "\n" + text[ei:]
+    if any(log_path_for(d, v, "onecycle").exists() for d in DATASETS for v in VARIANTS):
+        if OC_START not in text:
+            text = text.rstrip("\n") + "\n\n" + OC_START + "\n" + OC_END + "\n"
+        oc = OC_HEADER + "\n" + "\n".join(_body("onecycle"))
+        si, ei = text.find(OC_START), text.find(OC_END)
+        text = text[: si + len(OC_START)] + "\n" + oc + "\n" + text[ei:]
+    MD_PATH.write_text(text, encoding="utf-8")
     print("[OK] wrote " + str(MD_PATH.relative_to(REPO_ROOT)), flush=True)
 
 
@@ -262,6 +313,7 @@ def main() -> None:
     ap.add_argument("--update-from-logs-only", action="store_true")
     ap.add_argument("--variants", type=str, default="")
     ap.add_argument("--datasets", type=str, default="")
+    ap.add_argument("--schedule", choices=["upstream", "onecycle"], default="upstream")
     args = ap.parse_args()
 
     if args.update_from_logs_only:
@@ -276,11 +328,11 @@ def main() -> None:
     jobs = [(d, v) for d in wanted_d for v in wanted_v]
     total = len(jobs)
     for i, (ds, v) in enumerate(jobs, 1):
-        if parse_log(log_path_for(ds, v))["status"] == "OK":
+        if parse_log(log_path_for(ds, v, args.schedule))["status"] == "OK":
             print("[SKIP {}/{}] {} {}".format(i, total, ds, v.name), flush=True)
             continue
         print("[{}/{}]".format(i, total), end=" ", flush=True)
-        run_one(ds, v)
+        run_one(ds, v, args.schedule)
         update_md()
 
     update_md()
