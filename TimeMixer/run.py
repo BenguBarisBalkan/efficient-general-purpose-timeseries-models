@@ -167,6 +167,14 @@ parser.add_argument('--percent', type=int, default=100,
 parser.add_argument('--stream_metrics', type=int, default=0,
                     help='1 to compute test metrics batch by batch (low memory)')
 
+# classification learning rate: upstream's loop builds a OneCycleLR schedule but never advances it.
+# Building it sets the rate to learning_rate / 25 (its div_factor), and the every-5-epochs
+# adjustment re-applies that value, so the rate stays at learning_rate / 25 for the whole run.
+# 'onecycle' advances the schedule once per batch, as the other task loops do under lradj TST.
+# Opt-in: the default keeps every existing classification run reproducible.
+parser.add_argument('--cls_lr_schedule', type=str, default='upstream', choices=['upstream', 'onecycle'],
+                    help="classification only: 'upstream' (schedule never advanced) or 'onecycle'")
+
 # seed repeats: every existing run used the fixed seed above. Another value re-seeds after
 # parsing; the default leaves the RNG exactly as seeded at import, so existing runs are unaffected.
 parser.add_argument('--seed', type=int, default=fix_seed,

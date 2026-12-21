@@ -137,11 +137,18 @@ class Exp_Classification(Exp_Basic):
                 nn.utils.clip_grad_norm_(self.model.parameters(), max_norm=4.0)
                 model_optim.step()
 
+                # --cls_lr_schedule onecycle: advance the one-cycle schedule every batch, as the
+                # other task loops do. The upstream default never steps it (see run.py).
+                if getattr(self.args, 'cls_lr_schedule', 'upstream') == 'onecycle':
+                    scheduler.step()
+
                 # if self.args.lradj == 'TST':
                 #     adjust_learning_rate(model_optim, scheduler, epoch + 1, self.args, printout=False)
                 #     scheduler.step()
 
             print("Epoch: {} cost time: {}".format(epoch + 1, time.time() - epoch_time))
+            if getattr(self.args, 'cls_lr_schedule', 'upstream') == 'onecycle':
+                print("Learning rate after epoch {}: {:.3e}".format(epoch + 1, model_optim.param_groups[0]['lr']))
             train_loss = np.average(train_loss)
             vali_loss, val_accuracy = self.vali(vali_data, vali_loader, criterion)
             test_loss, test_accuracy = self.vali(test_data, test_loader, criterion)

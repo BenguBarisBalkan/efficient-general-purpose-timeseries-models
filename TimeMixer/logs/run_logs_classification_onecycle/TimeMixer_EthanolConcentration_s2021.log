@@ -1,0 +1,92 @@
+Args in experiment:
+Namespace(activation='gelu', anomaly_ratio=0.25, batch_size=16, c_out=7, channel_independence=0, checkpoints='./checkpoints/', cls_lr_schedule='onecycle', comment='none', d_ff=32, d_layers=1, d_model=16, data='UEA', data_path='ETTh1.csv', dec_in=7, decomp_method='moving_avg', des='Cls', devices='0,1', distil=True, down_sampling_layers=3, down_sampling_method='avg', down_sampling_window=2, drop_last=True, dropout=0.1, e_layers=2, embed='timeF', emissions_file='emissions.csv', emissions_output_dir='.', enc_in=1, factor=1, features='M', freq='h', gpu=0, inverse=False, is_training=1, itr=1, label_len=48, learning_rate=0.001, loss='MSE', lradj='TST', mask_rate=0.125, model='TimeMixer', model_id='CLS_TM_EthanolConcentration_oc_s2021', model_type='linear', moving_avg=25, n_heads=8, num_kernels=6, num_workers=0, output_attention=False, p_hidden_dims=[128, 128], p_hidden_layers=2, patience=10, pct_start=0.2, percent=100, period_len=24, pred_len=0, root_path='<workspace>\\dataset\\EthanolConcentration', seasonal_patterns='Monthly', seed=2021, seq_len=96, stream_metrics=0, stsf_channel_mix='off', stsf_cls_head='flat', stsf_cls_segments=8, stsf_decomp='off', stsf_decomp_kernel=25, stsf_diag_mask=0, stsf_impute_passes=1, stsf_linear_bias=0, stsf_mask_conv=0, stsf_pad_fold=0, stsf_periods='', stsf_phase_complete=0, stsf_phase_gate=0, stsf_phase_kernel=3, stsf_phase_mask=0, stsf_phase_mix='off', stsf_phase_rank=0, stsf_refine_gate=0, stsf_revin=0, stsf_revin_affine=0, target='OT', task_name='classification', top_k=5, track_emissions=0, train_epochs=30, use_amp=False, use_future_temporal_feature=0, use_gpu=True, use_multi_gpu=False, use_norm=1)
+Use GPU: cuda:0
+261
+TRAIN 261
+263
+TEST 263
+>>>>>>>start training : classification_CLS_TM_EthanolConcentration_oc_s2021_none_TimeMixer_UEA_sl96_pl0_dm16_nh8_el2_dl1_df32_fc1_ebtimeF_dtTrue_Cls_0>>>>>>>>>>>>>>>>>>>>>>>>>>
+261
+TRAIN 261
+263
+TEST 263
+263
+TEST 263
+Epoch: 1 cost time: 2.7787158489227295
+Learning rate after epoch 1: 1.056e-04
+Epoch: 1, Steps: 17 | Train Loss: 1.600 Vali Loss: 1.536 Vali Acc: 0.243 Test Loss: 1.566 Test Acc: 0.243
+Validation loss decreased (inf --> -0.243346).  Saving model ...
+Epoch: 2 cost time: 0.7672502994537354
+Learning rate after epoch 2: 2.843e-04
+Epoch: 2, Steps: 17 | Train Loss: 1.515 Vali Loss: 1.696 Vali Acc: 0.274 Test Loss: 1.666 Test Acc: 0.274
+Validation loss decreased (-0.243346 --> -0.273764).  Saving model ...
+Epoch: 3 cost time: 0.7190036773681641
+Learning rate after epoch 3: 5.275e-04
+Epoch: 3, Steps: 17 | Train Loss: 1.383 Vali Loss: 1.553 Vali Acc: 0.236 Test Loss: 1.558 Test Acc: 0.236
+EarlyStopping counter: 1 out of 10
+Epoch: 4 cost time: 0.7548584938049316
+Learning rate after epoch 4: 7.686e-04
+Epoch: 4, Steps: 17 | Train Loss: 1.390 Vali Loss: 1.702 Vali Acc: 0.232 Test Loss: 1.704 Test Acc: 0.232
+EarlyStopping counter: 2 out of 10
+Epoch: 5 cost time: 0.7224819660186768
+Learning rate after epoch 5: 9.418e-04
+Epoch: 5, Steps: 17 | Train Loss: 1.582 Vali Loss: 2.342 Vali Acc: 0.262 Test Loss: 2.387 Test Acc: 0.262
+EarlyStopping counter: 3 out of 10
+Epoch: 6 cost time: 0.7107930183410645
+Learning rate after epoch 6: 1.000e-03
+Epoch: 6, Steps: 17 | Train Loss: 1.348 Vali Loss: 4.716 Vali Acc: 0.262 Test Loss: 4.669 Test Acc: 0.262
+EarlyStopping counter: 4 out of 10
+Epoch: 7 cost time: 0.7306594848632812
+Learning rate after epoch 7: 9.952e-04
+Epoch: 7, Steps: 17 | Train Loss: 1.494 Vali Loss: 2.084 Vali Acc: 0.270 Test Loss: 2.057 Test Acc: 0.270
+EarlyStopping counter: 5 out of 10
+Epoch: 8 cost time: 0.7285597324371338
+Learning rate after epoch 8: 9.820e-04
+Epoch: 8, Steps: 17 | Train Loss: 1.626 Vali Loss: 2.541 Vali Acc: 0.281 Test Loss: 2.498 Test Acc: 0.281
+Validation loss decreased (-0.273764 --> -0.281369).  Saving model ...
+Epoch: 9 cost time: 0.7548079490661621
+Learning rate after epoch 9: 9.605e-04
+Epoch: 9, Steps: 17 | Train Loss: 1.264 Vali Loss: 2.217 Vali Acc: 0.243 Test Loss: 2.170 Test Acc: 0.243
+EarlyStopping counter: 1 out of 10
+Epoch: 10 cost time: 0.7332930564880371
+Learning rate after epoch 10: 9.311e-04
+Epoch: 10, Steps: 17 | Train Loss: 1.100 Vali Loss: 2.195 Vali Acc: 0.251 Test Loss: 2.188 Test Acc: 0.251
+EarlyStopping counter: 2 out of 10
+Epoch: 11 cost time: 0.7689075469970703
+Learning rate after epoch 11: 8.943e-04
+Epoch: 11, Steps: 17 | Train Loss: 0.809 Vali Loss: 2.942 Vali Acc: 0.270 Test Loss: 2.949 Test Acc: 0.270
+EarlyStopping counter: 3 out of 10
+Epoch: 12 cost time: 0.764915943145752
+Learning rate after epoch 12: 8.508e-04
+Epoch: 12, Steps: 17 | Train Loss: 0.903 Vali Loss: 3.991 Vali Acc: 0.266 Test Loss: 4.090 Test Acc: 0.266
+EarlyStopping counter: 4 out of 10
+Epoch: 13 cost time: 0.7561452388763428
+Learning rate after epoch 13: 8.013e-04
+Epoch: 13, Steps: 17 | Train Loss: 0.837 Vali Loss: 3.236 Vali Acc: 0.251 Test Loss: 3.234 Test Acc: 0.251
+EarlyStopping counter: 5 out of 10
+Epoch: 14 cost time: 0.7613396644592285
+Learning rate after epoch 14: 7.467e-04
+Epoch: 14, Steps: 17 | Train Loss: 0.751 Vali Loss: 4.575 Vali Acc: 0.243 Test Loss: 4.499 Test Acc: 0.243
+EarlyStopping counter: 6 out of 10
+Epoch: 15 cost time: 0.7834985256195068
+Learning rate after epoch 15: 6.878e-04
+Epoch: 15, Steps: 17 | Train Loss: 0.556 Vali Loss: 3.339 Vali Acc: 0.262 Test Loss: 3.350 Test Acc: 0.262
+EarlyStopping counter: 7 out of 10
+Epoch: 16 cost time: 0.723963737487793
+Learning rate after epoch 16: 6.257e-04
+Epoch: 16, Steps: 17 | Train Loss: 0.408 Vali Loss: 6.200 Vali Acc: 0.236 Test Loss: 6.164 Test Acc: 0.236
+EarlyStopping counter: 8 out of 10
+Epoch: 17 cost time: 0.8156585693359375
+Learning rate after epoch 17: 5.614e-04
+Epoch: 17, Steps: 17 | Train Loss: 0.398 Vali Loss: 4.730 Vali Acc: 0.236 Test Loss: 4.826 Test Acc: 0.236
+EarlyStopping counter: 9 out of 10
+Epoch: 18 cost time: 0.7632646560668945
+Learning rate after epoch 18: 4.962e-04
+Epoch: 18, Steps: 17 | Train Loss: 0.385 Vali Loss: 5.828 Vali Acc: 0.247 Test Loss: 5.928 Test Acc: 0.247
+EarlyStopping counter: 10 out of 10
+Early stopping
+>>>>>>>testing : classification_CLS_TM_EthanolConcentration_oc_s2021_none_TimeMixer_UEA_sl96_pl0_dm16_nh8_el2_dl1_df32_fc1_ebtimeF_dtTrue_Cls_0<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+263
+TEST 263
+test shape: torch.Size([263, 4]) torch.Size([263, 1])
+accuracy:0.2813688212927757
